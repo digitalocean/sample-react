@@ -722,10 +722,14 @@ test('partner report applies the current global split to pending and settled his
   assert.ok((await f.service.listReportBets()).every(bet => bet.yourRisk === 0));
 });
 
-test('Luke report preserves the original fill basis through voids and resettlements while reading current Confirms P/L', async () => {
+for (const league of ['NCAA (men’s)', 'WJC-20']) {
+  test(`Luke report preserves original ${league} fills through voids and resettlements`, () => checkLukeHistory(league));
+}
+
+async function checkLukeHistory(league) {
   const { lukeRows } = require('../src/features/luke/lukeAllocation');
   let splitPercent = 50;
-  const gameContext = { ...context, game: { ...context.game, sport: 'hockey', league: 'NCAA (men’s)' } };
+  const gameContext = { ...context, game: { ...context.game, sport: 'hockey', league } };
   const f = fixture({ extraction: { bets: [{ ...extraction.bets[0], risk: 10000, odds: -200 }], issues: [] },
     partnersService: { async list() { return [{ id: 'trevor', name: 'Trevor', splitPercent }]; } },
     sendsService: { async findByBetIds() { return [{ betId: 'HAN187', context: gameContext }]; } } });
@@ -758,7 +762,7 @@ test('Luke report preserves the original fill basis through voids and resettleme
   assert.equal(updated.confirmsProfit, 312.5);
   assert.equal(updated.lukeRisk, 1125);
   assert.equal(updated.lukeProfit, 140.63);
-});
+}
 
 test('orphaned send IDs and Telegram fallback IDs use the saved partner’s chat identity in reports', async () => {
   let registry = [{ id: 'kenny-current', name: 'kenny_partner', telegramChannel: '-5550868176', splitPercent: 50 }];

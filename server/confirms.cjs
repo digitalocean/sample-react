@@ -5,6 +5,7 @@ const { fullSplitBps, splitToBps, splitAmount } = require('../src/features/partn
 const { createConfirmParser, eligibleContexts, partnerFor, defaultFields, savedParlayDescription } = require('./confirm-parser.cjs');
 const { recordMetadata, migrateRecords, iso } = require('./confirm-record.cjs');
 const { createConfirmNotifications } = require('./confirm-notifications.cjs');
+const { isLukeHockeyBet } = require('../src/features/luke/lukeAllocation');
 const { originalFill } = require('./original-fill.cjs');
 const { chatId } = require('./telegram.cjs');
 const { requireCurrencyRate, convertExtractedRisk, conversionFields } = require('./currency.cjs');
@@ -290,7 +291,7 @@ function createConfirmsService({ env = process.env, telegramReceiver, sendsServi
         ORDER BY bet_date DESC, bet_at DESC, b.id`), partnersService?.list() ?? []]);
       const historyByBet = new Map();
       if (includeOriginal) {
-        const ids = [...new Set(rows.filter(row => row.sport === 'hockey' && /^NCAA(?:$|[\s(./-])/i.test(row.league || '')).map(row => row.history_source_id))];
+        const ids = [...new Set(rows.filter(isLukeHockeyBet).map(row => row.history_source_id))];
         for (let offset = 0; offset < ids.length; offset += 100) {
           const batch = ids.slice(offset, offset + 100);
           const [history] = await db.execute(`SELECT bet_row_id, payload FROM hub_confirm_history

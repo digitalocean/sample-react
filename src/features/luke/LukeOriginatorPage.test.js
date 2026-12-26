@@ -1,6 +1,10 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import LukeOriginatorPage from './LukeOriginatorPage';
+import { lukeRows } from './lukeAllocation';
+import { downloadCsv } from '../../utils/downloadCsv';
+
+jest.mock('../../utils/downloadCsv');
 
 const row = { betId: 'HAR561', event: 'Harvard vs Boston', selections: 'Harvard ML · Over 5.5', firstFillDate: '2026-11-17',
   fills: 3, status: 'Settled', totalAmount: 10000, pregameOdds: 2.5, allocationPercent: 45, lukeRisk: 3000,
@@ -40,6 +44,18 @@ beforeEach(() => {
 });
 afterEach(() => { delete global.fetch; });
 
+test('includes World Juniors in the combined risk and CSV alongside NCAA', async () => {
+  extraRows = lukeRows([{ betId: 'CAN123', sport: 'hockey', league: 'WJC-20', event: 'Canada U20 vs Switzerland U20',
+    originalStake: 1000, originalOdds: 150, originalFromHistory: true, status: 'UNGRADED' }]);
+  render(<LukeOriginatorPage />);
+  const table = await screen.findByRole('table', { name: 'Luke allocations by Bet ID' });
+  expect(screen.getByText(/World Juniors \(WJC-20\)/)).toBeInTheDocument();
+  expect(within(table).getByText('Canada U20 vs Switzerland U20')).toBeInTheDocument();
+  expect(screen.getByText('$3,450.00')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+  expect(downloadCsv.mock.calls[0][2].map(cells => cells[0])).toEqual(['HAR561', 'CAN123']);
+});
+
 test('shows one row per Bet ID, saves allocation, and filters the complete group by date and status', async () => {
   render(<LukeOriginatorPage />);
   const table = await screen.findByRole('table', { name: 'Luke allocations by Bet ID' });
@@ -57,7 +73,7 @@ test('shows one row per Bet ID, saves allocation, and filters the complete group
   expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled();
   fireEvent.change(screen.getByLabelText('Luke allocation (%)'), { target: { value: '35.5' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
-  await screen.findByText('Settings saved for all NCAA hockey Bet IDs.');
+  await screen.findByText('Allocation saved for NCAA and WJC-20 bets.');
   expect(settings.allocationPercent).toBe(35.5);
   expect(within(saved).getByLabelText('Risk / to-win cap for HAR561 ($)')).toHaveValue(3000);
   expect(within(table).getByText('35.5%')).toBeInTheDocument();

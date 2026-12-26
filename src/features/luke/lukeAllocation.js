@@ -11,6 +11,10 @@ function capToCents(value) {
   return cents(Number(value));
 }
 
+function isLukeHockeyBet({ sport, league }) {
+  return sport === 'hockey' && (/^NCAA(?:$|[\s(./-])/i.test(league) || /^WJC-20$/i.test(league));
+}
+
 function lukeRows(bets, allocationPercent = 45, riskWinCap = 3000, betCaps = new Map()) {
   const bps = splitToBps(allocationPercent);
   if (bps == null) throw new Error('Enter an allocation from 0% to 100% with up to two decimal places.');
@@ -18,7 +22,7 @@ function lukeRows(bets, allocationPercent = 45, riskWinCap = 3000, betCaps = new
   if (capCents == null) throw new Error('Enter a risk / to-win cap greater than $0, up to $10,000,000, with at most two decimal places.');
   const groups = new Map();
   for (const bet of bets) {
-    if (bet.sport !== 'hockey' || !/^NCAA(?:$|[\s(./-])/i.test(bet.league || '') || !bet.betId) continue;
+    if (!isLukeHockeyBet(bet) || !bet.betId) continue;
     if (splitToBps(bet.splitPercent) === 0) continue;
     if (!groups.has(bet.betId)) groups.set(bet.betId, []);
     groups.get(bet.betId).push(bet);
@@ -62,4 +66,4 @@ function lukeRows(bets, allocationPercent = 45, riskWinCap = 3000, betCaps = new
   }).sort((a, b) => b.firstFillDate.localeCompare(a.firstFillDate) || a.betId.localeCompare(b.betId));
 }
 
-module.exports = { lukeRows, decimalOdds, capToCents };
+module.exports = { isLukeHockeyBet, lukeRows, decimalOdds, capToCents };

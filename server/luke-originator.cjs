@@ -82,7 +82,7 @@ function createLukeOriginatorService({ env = process.env, confirmsService, creat
       }
       const latest = await report();
       const row = latest.rows.find(item => item.betId === betId);
-      if (!row) throw fail('The cap was saved, but this Bet ID no longer appears in the NCAA hockey report. Refresh Confirms.', 409);
+      if (!row) throw fail('The cap was saved, but this Bet ID no longer appears in Luke’s report. Refresh Confirms.', 409);
       return row;
     },
     async setSettlement(betId, input) {
