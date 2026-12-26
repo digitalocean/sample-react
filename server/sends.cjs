@@ -46,8 +46,8 @@ function gameKey(game) {
   return createHash('sha256').update(JSON.stringify([game.sport, game.match_id || `game:${game.game_id}`, game.team_a, game.team_b, ...['a', 'b'].flatMap(side => ['adc', 'sup', 'mid', 'jun', 'top'].map(role => game[`${side}_${role}`]))])).digest('hex');
 }
 function chooseMarkets(game, ids) {
-  if (!Array.isArray(ids) || !ids.length || ids.length > 60 || ids.some(id => typeof id !== 'string')) throw invalid('Select at least one market.');
   const catalog = new Map(allMarkets(game).filter(market => market.available).map(market => [market.id, market]));
+  if (!Array.isArray(ids) || !ids.length || ids.length > (game.sport === 'hockey' ? catalog.size : 60) || ids.some(id => typeof id !== 'string')) throw invalid('Select at least one market.');
   return [...new Set(ids)].map(id => {
     const market = catalog.get(id);
     if (!market) throw invalid('A selected market is unavailable for this game.');
@@ -59,7 +59,7 @@ function editDraft(draft, input) {
   const recipients = input.recipients.map(partner => ({ id: text(partner?.id, 100, true), name: text(partner?.name, 200, true), telegramChannel: text(partner?.telegramChannel, 200) }));
   const next = { ...draft, recipients, notes: text(input.notes, 2000) };
   if (draft.manualText) return { ...next, manualText: manualInstructions(input.manualText) };
-  if (!Array.isArray(input.markets) || !input.markets.length || input.markets.length > 60) throw invalid('Keep at least one market, or remove the card.');
+  if (!Array.isArray(input.markets) || !input.markets.length || input.markets.length > draft.markets.length) throw invalid('Keep at least one market, or remove the card.');
   const current = new Map(draft.markets.map(market => [market.id, market]));
   const seen = new Set();
   const markets = input.markets.map(edit => {

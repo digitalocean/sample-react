@@ -505,9 +505,11 @@ test('clicking a hockey row offers hockey markets and saves playable Sends with 
   await user.click(await screen.findByText('Toronto'));
   const picker = screen.getByRole('dialog', { name: 'Markets · Boston Bruins vs Toronto' });
   expect(within(picker).getByText(/Home goalie: Home goalie · Away goalie: Away goalie/)).toBeInTheDocument();
-  expect(within(picker).getAllByRole('checkbox')).toHaveLength(59);
+  expect(within(picker).getAllByRole('checkbox')).toHaveLength(67);
   expect(within(picker).queryByText(/Map 1/)).not.toBeInTheDocument();
-  const labels = ['Boston Bruins ML (Home, incl OT/SO)', 'Toronto +3.5 goals (incl OT/SO)', 'Total goals over 4 (incl OT/SO)', 'Total goals under 4.5 (regulation only)', 'Draw (1X2, regulation only)', 'Toronto ML (regulation only, draw = void)'];
+  const labels = ['Boston Bruins ML (Home, incl OT/SO)', 'Toronto +3.5 goals (incl OT/SO)', 'Total goals over 4 (incl OT/SO)', 'Total goals under 4.5 (regulation only)', 'Draw (1X2, regulation only)', 'Toronto ML (regulation only, draw = void)',
+    ...['Boston Bruins', 'Toronto'].flatMap(team => ['-5.5', '-4.5', '+4.5', '+5.5'].map(line => `${team} ${line} goals (incl OT/SO)`)),
+  ];
   for (const name of labels) await user.click(within(picker).getByRole('checkbox', { name, exact: true }));
   await user.click(within(picker).getByRole('button', { name: 'Add to Sends' }));
   await screen.findByText('Markets saved to Sends.');

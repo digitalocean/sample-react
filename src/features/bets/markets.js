@@ -12,7 +12,7 @@ function hockeyMarketGroups(game) {
     const home = side === 'a';
     const team = game[`team_${side}`];
     const markets = [{ id: `${side}:ml`, label: `${team} ML (${home ? 'Home' : 'Away'}, incl OT/SO)`, fair: game[home ? 'winoddsfulltime' : 'away_winoddsfulltime'] ?? null, available: true }];
-    for (const line of [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5]) {
+    for (let line = -5.5; line <= 5.5; line += 1) {
       markets.push({ id: `${side}:handicap:${line}`, label: `${team} ${line > 0 ? '+' : ''}${line} goals (incl OT/SO)`, line: String(line), available: true });
     }
     return { id: side, label: `${home ? 'Home' : 'Away'} team · ${team}`, markets };
