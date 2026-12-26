@@ -7,6 +7,22 @@ const fill = (overrides = {}) => ({ betId: 'HAR561', sport: 'hockey', league: 'N
   selection: 'Moneyline', betDate: '2026-11-17', originalStake: 10000, originalOdds: 150, originalFromHistory: true,
   status: 'WIN', settledProfit: 15000, ...overrides });
 
+test('includes WJC-20 alongside NCAA hockey and applies partner splits and the Bet ID cap', () => {
+  const juniors = fill({ betId: 'CAN123', event: 'Canada U20 vs Switzerland U20', league: 'WJC-20' });
+  const rows = lukeRows([
+    fill(), fill({ betId: 'BOS456', league: 'NCAA (W)' }),
+    { ...juniors, partnerId: 'a', splitPercent: 50 },
+    { ...juniors, partnerId: 'b', league: 'wjc-20', splitPercent: 25 },
+    { ...juniors, league: 'WJC-18' }, { ...juniors, league: 'WJC-20-B' }, { ...juniors, sport: 'lol' },
+  ], 45, 3000, new Map([['CAN123', 2000]]));
+  assert.deepEqual(rows.map(row => row.betId).sort(), ['BOS456', 'CAN123', 'HAR561']);
+  const row = rows.find(item => item.betId === 'CAN123');
+  assert.equal(row.fills, 2);
+  assert.equal(row.totalAmount, 7500);
+  assert.equal(row.lukeRisk, 2000);
+  assert.equal(row.lukeProfit, 3000);
+});
+
 test('applies partner splits to original risk, P/L and weighted odds before allocating once per Bet ID', () => {
   const [row] = lukeRows([
     fill({ id: '1', partnerId: 'a', splitPercent: 50, originalStake: 5000, originalOdds: 100, settledProfit: 5000 }),

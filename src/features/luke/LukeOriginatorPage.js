@@ -58,7 +58,7 @@ export default function LukeOriginatorPage() {
     try {
       await request({ method: 'PATCH', body: JSON.stringify({ allocationPercent: allocation, revision: report.settings.revision }) });
       await refresh();
-      setNotice('Settings saved for all NCAA hockey Bet IDs.');
+      setNotice('Allocation saved for NCAA and WJC-20 bets.');
     } catch (error) { setError(error.message); }
     finally { setSaving(false); }
   }
@@ -95,7 +95,7 @@ export default function LukeOriginatorPage() {
     `${row.betId} ${row.event} ${row.selections}`.toLowerCase().includes(search.trim().toLowerCase()));
   const missingHistory = rows.some(row => row.missingHistory);
   const stats = [
-    { label: 'Bet IDs', value: rows.length, note: 'NCAA hockey · all partners', icon: 'layers' },
+    { label: 'Bet IDs', value: rows.length, note: 'NCAA and WJC-20 · all partners', icon: 'layers' },
     { label: 'Luke allocated risk', value: money(sum(rows, 'lukeRisk')), note: 'Partner splits applied before Luke’s allocation', icon: 'wallet' },
     { label: 'Luke open risk', value: money(sum(rows, 'openRisk')), note: 'Share awaiting settlement', icon: 'activity' },
     { label: 'Luke net P/L', value: money(sum(rows, 'lukeProfit')), note: 'From Confirms after partner splits · excludes stake' },
@@ -108,7 +108,7 @@ export default function LukeOriginatorPage() {
   }
 
   return <>
-    <div className="luke-heading"><div><h1>Luke Originator</h1><p>NCAA hockey · one allocation per Bet ID · after partner splits</p></div>
+    <div className="luke-heading"><div><h1>Luke Originator</h1><p>NCAA and World Juniors (WJC-20) hockey · one allocation per Bet ID after partner splits</p></div>
       <button type="button" className="button button-secondary" disabled={loading || saving || !!settlingBetId || !!savingCapBetId} onClick={() => { void refresh(); }}>Refresh Confirms</button>
     </div>
     <form className="luke-allocation" onSubmit={save}>
@@ -117,14 +117,14 @@ export default function LukeOriginatorPage() {
           disabled={!report || saving || loading} onChange={event => { setAllocation(event.target.value); setNotice(''); }} /></label>
         <button type="submit" className="button button-primary" disabled={!report || saving || loading || !!settlingBetId || !!savingCapBetId || Number(allocation) === report.settings.allocationPercent}>{saving ? 'Saving…' : 'Save settings'}</button>
       </div>
-      <p>Allocation applies to all NCAA hockey Bet IDs, including history. Set and save the risk / to-win cap separately in each Bet ID’s table row.</p>
+      <p>This percentage applies to past and future NCAA and WJC-20 bets. Set and save the risk / to-win cap separately in each Bet ID’s table row.</p>
     </form>
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert" className="sends-error">{error} Refresh Confirms to try again.</p>}
-    {loading && !report && <p role="status">Loading Luke’s NCAA hockey bets…</p>}
+    {loading && !report && <p role="status">Loading Luke’s hockey bets…</p>}
     {report && <>
       <StatGrid items={stats} />
-      <Panel title="NCAA hockey allocations" description="Each partner’s current split is applied to their original risk and Confirms P/L before combining the Bet ID and calculating Luke’s allocation and cap. Average odds are weighted by risk after splits. Check the box beside a Bet ID once settled with Luke."
+      <Panel title="NCAA and WJC-20 allocations" description="Each partner’s current split is applied to their original risk and Confirms P/L before combining the Bet ID and calculating Luke’s allocation and cap. Average odds are weighted by risk after splits. Check the box beside a Bet ID once settled with Luke."
         action={<button type="button" className="button button-secondary" disabled={!rows.length || loading || !!settlingBetId || !!savingCapBetId} onClick={exportRows}>Download CSV</button>}>
         <div className="luke-filters">
           <SearchField label="Search Luke bets" placeholder="Bet ID, game, or wager…" value={search} onChange={setSearch} />
@@ -154,8 +154,8 @@ export default function LukeOriginatorPage() {
             <td>{money(row.lukeRisk)}</td><td>{money(row.confirmsProfit)}</td><td>{odds(row.settledOdds)}</td>
             <td className={row.lukeProfit > 0 ? 'luke-profit' : row.lukeProfit < 0 ? 'luke-loss' : ''}>{money(row.lukeProfit)}</td>
           </tr>)}
-          {!rows.length && <tr><td colSpan={columns.length}><EmptyState compact icon="hockey" title="No NCAA hockey Bet IDs match"
-            description="NCAA hockey fills logged in Confirms appear here automatically. Clear filters to see all dates." /></td></tr>}</tbody>
+          {!rows.length && <tr><td colSpan={columns.length}><EmptyState compact icon="hockey" title="No matching Bet IDs"
+            description="NCAA and WJC-20 hockey fills appear here automatically once logged in Confirms. Clear filters to see all dates." /></td></tr>}</tbody>
         </table></div>
       </Panel>
       <InfoNote>Each Bet ID has its own risk / to-win cap: above 2.00 decimal it limits risk; at or below 2.00 it limits the amount to win. Luke net P/L = Luke risk × Confirms P/L after partner splits ÷ original risk after partner splits. A 50% partner contributes half their original stake and half their P/L before Luke’s allocation. Voids and resettlements change P/L, while the original fill amounts and pregame odds stay fixed. Open and partially settled rows show P/L to date; average settled odds appears once every fill is graded.</InfoNote>
